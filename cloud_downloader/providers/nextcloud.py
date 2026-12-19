@@ -65,7 +65,8 @@ class NextcloudProvider(Provider):
                 "<d:resourcetype/><d:getetag/><d:getlastmodified/></d:prop></d:propfind>")
         try:
             async with self.session.request("PROPFIND", url, data=body, headers={**self._auth(token), "Depth": "1",
-                                            "Content-Type": "application/xml"}) as resp:
+                                            "Content-Type": "application/xml"},
+                                            auto_decompress=True) as resp:
                 if resp.status == 401:
                     raise PasswordRequired("nextcloud 401")
                 if resp.status == 404:

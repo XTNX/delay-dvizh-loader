@@ -56,6 +56,8 @@ uv run pytest -q -p no:logging  # тесты
 powershell -ExecutionPolicy Bypass -File build.ps1   # сборка EXE, portable и установщика
 ```
 
+Готовая программа после сборки: `dist\DelayDvizhLoader\DelayDvizhLoader.exe` (запускать только из `dist`, вместе с соседней папкой `_internal`).
+
 Также см. [ARCHITECTURE.md](ARCHITECTURE.md), [docs/ADDING_PROVIDER.md](docs/ADDING_PROVIDER.md), [docs/BUILD.md](docs/BUILD.md), [BENCHMARKS.md](BENCHMARKS.md), [docs/TEST_REPORT.md](docs/TEST_REPORT.md), [LICENSES.md](LICENSES.md).
 
 Живая проверка облаков на ваших тестовых ссылках:

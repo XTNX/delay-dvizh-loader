@@ -39,7 +39,10 @@ async def check(url: str, session, download: Path | None, limit: int) -> dict:
         row.update(kind=meta.kind, title=meta.title, size=meta.total_size, files=meta.file_count)
         files = meta.files or ([f async for f in prov.list_files(url)] if meta.kind == LinkKind.FOLDER and not meta.archive_only else [])
         row["listed"] = len(files)
-        target = files[0] if files else (meta.archive.file if meta.archive else None)
+        # Для проверки берём самый маленький файл с известным размером — так она проходит быстрее.
+        sized = [f for f in files if f.size]
+        target = (min(sized, key=lambda f: f.size) if sized else files[0]) if files else (
+            meta.archive.file if meta.archive else None)
         if target is None:
             row["result"] = "нет файлов"
             return row
@@ -59,7 +62,9 @@ async def check(url: str, session, download: Path | None, limit: int) -> dict:
             res = await AsyncEngine().download(FileTarget(1, target, part, refresh, {}), ctx)
             level = verify_file(part, res.size, target.checksums, missing_ranges=res.missing,
                                 custom=target.content_verifier)
-            row.update(downloaded=res.size, verified=level, avg_MBps=round(res.avg_speed / 1024 / 1024, 2))
+            row.update(downloaded=res.size, verified=level, avg_MBps=round(res.avg_speed / 1024 / 1024, 2),
+                       connections=res.connections_used, requests=stats.requests, retries=stats.retries)
+            part.unlink(missing_ok=True)  # проверка — не хранилище: место на диске не занимаем
         row["result"] = "OK"
     except Exception as e:  # noqa: BLE001
         row["result"] = f"{type(e).__name__}: {getattr(e, 'user_message', '')} {getattr(e, 'detail', e)}"

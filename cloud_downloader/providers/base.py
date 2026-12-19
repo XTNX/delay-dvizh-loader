@@ -71,7 +71,8 @@ class Provider(abc.ABC):
                        ok_statuses: tuple[int, ...] = ()) -> Any:
         try:
             async with self.session.request(method, url, params=params, json=json_body, data=data,
-                                            headers=headers, allow_redirects=True) as resp:
+                                            headers=headers, allow_redirects=True,
+                                            auto_decompress=True) as resp:  # ответы API бывают в gzip
                 text = await resp.text(errors="replace")
                 if resp.status not in ok_statuses:
                     raise_for_status(resp.status, resp.headers, url)
@@ -86,7 +87,8 @@ class Provider(abc.ABC):
 
     async def get_text(self, url: str, *, params: dict | None = None, headers: dict | None = None) -> tuple[str, str]:
         try:
-            async with self.session.get(url, params=params, headers=headers, allow_redirects=True) as resp:
+            async with self.session.get(url, params=params, headers=headers, allow_redirects=True,
+                                        auto_decompress=True) as resp:
                 raise_for_status(resp.status, resp.headers, url)
                 return await resp.text(errors="replace"), str(resp.url)
         except DownloadError:

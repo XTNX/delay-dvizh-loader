@@ -92,7 +92,8 @@ class GoogleDriveProvider(Provider):
         url = DL + "?" + urlencode(params)
         for _ in range(3):
             try:
-                async with self.session.get(url, headers={"Range": "bytes=0-0"}, allow_redirects=True) as resp:
+                async with self.session.get(url, headers={"Range": "bytes=0-0"}, allow_redirects=True,
+                                            auto_decompress=True) as resp:
                     if resp.status == 404:
                         raise NotFound("drive 404")
                     if resp.status in (401, 403):

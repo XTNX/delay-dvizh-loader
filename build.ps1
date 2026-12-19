@@ -25,13 +25,25 @@ Write-Host "== Иконка"
 uv run --frozen python scripts\make_icon.py
 if ($LASTEXITCODE -ne 0) { throw "icon failed" }
 
+$running = Get-Process DelayDvizhLoader -ErrorAction SilentlyContinue |
+    Where-Object { $_.Path -and $_.Path.StartsWith((Join-Path $PSScriptRoot "dist"), [StringComparison]::OrdinalIgnoreCase) }
+if ($running) { throw "Загрузчик из папки dist сейчас запущен — закройте его (и значок в трее) и повторите сборку." }
+
 Write-Host "== PyInstaller"
 $aria = "vendor\aria2\aria2c.exe"
 $extra = @()
-if (Test-Path $aria) { $extra += @("--add-binary", "$aria;vendor\aria2") ; Write-Host "   + aria2c.exe" }
+if (Test-Path $aria) { $extra += @("--add-binary", "$PSScriptRoot\$aria;vendor\aria2") ; Write-Host "   + aria2c.exe" }
+# Промежуточные файлы PyInstaller — во временную папку Windows: в папке проекта остаётся
+# только готовая программа в dist\ (в build\ лежал «пустой» EXE без Python, его путали с настоящим).
+$work = Join-Path $env:TEMP "DelayDvizhLoader-build"
+if (Test-Path build) {
+    try { Remove-Item build -Recurse -Force -ErrorAction Stop }
+    catch { Write-Warning "Старую папку build\ удалить не удалось (файл занят) — удалите её вручную." }
+}
 uv run --frozen pyinstaller --noconfirm --clean --windowed --onedir `
-    --name DelayDvizhLoader --icon resources\app.ico `
-    --add-data "cloud_downloader\ui\resources;cloud_downloader\ui\resources" `
+    --workpath $work --specpath $work `
+    --name DelayDvizhLoader --icon "$PSScriptRoot\resources\app.ico" `
+    --add-data "$PSScriptRoot\cloud_downloader\ui\resources;cloud_downloader\ui\resources" `
     --collect-submodules cloud_downloader.providers `
     --exclude-module tkinter --exclude-module PySide6.QtWebEngineCore --exclude-module PySide6.Qt3DCore `
     --exclude-module PySide6.QtQml --exclude-module PySide6.QtQuick --exclude-module PySide6.QtMultimedia `
@@ -56,4 +68,4 @@ if ($iscc) {
 } else {
     Write-Warning "Inno Setup 6 не найден — установщик не собран (portable-версия готова)."
 }
-Write-Host "== Готово"
+Write-Host "== Готово. Запускать: dist\DelayDvizhLoader\DelayDvizhLoader.exe"

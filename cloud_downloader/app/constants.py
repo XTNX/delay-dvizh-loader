@@ -5,7 +5,7 @@ APP_TITLE = "ДЕЛАЙ ДВИЖ"
 APP_SUBTITLE = "загрузчик из облаков"
 APP_ID = "DelayDvizhLoader"
 APP_AUTHOR = "DelayDvizh"
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
