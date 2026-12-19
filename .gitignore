@@ -1,0 +1,19 @@
+# Окружение и кэши
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Сборка (собирается заново через build.ps1)
+build/
+dist/
+*.spec
+
+# Временные и служебные файлы
+benchmarks/run_log.txt
+*.part
+*.log
+.simple-workflow/
+.claude/
