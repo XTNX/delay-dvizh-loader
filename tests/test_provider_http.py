@@ -34,6 +34,12 @@ async def _gzip_server():
     return runner, f"http://127.0.0.1:{port}", payload
 
 
+def test_yandex_nested_path_is_decoded():
+    key, inner = YandexDiskProvider._public_key("https://disk.yandex.ru/d/KEY/%D0%97%D0%B2%D1%83%D0%BA/Track%201.wav")
+    assert key == "https://disk.yandex.ru/d/KEY"
+    assert inner == "/Звук/Track 1.wav"
+
+
 async def test_gzip_json_and_html_are_decoded():
     runner, base, payload = await _gzip_server()
     session = make_session()

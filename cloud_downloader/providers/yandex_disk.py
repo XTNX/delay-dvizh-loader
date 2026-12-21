@@ -12,7 +12,7 @@ from __future__ import annotations
 import re
 from collections.abc import AsyncIterator
 from datetime import datetime
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from ..core.errors import AccessDenied, DownloadError, NotFound, PasswordRequired, QuotaExceeded
 from ..core.models import ArchiveOption, Capabilities, DirectLink, LinkKind, RemoteFile, ResolvedLink
@@ -58,7 +58,7 @@ class YandexDiskProvider(Provider):
     def _public_key(url: str) -> tuple[str, str]:
         """Ссылка вида https://disk.yandex.ru/d/KEY/вложенный/путь → (ключ, путь внутри)."""
         p = urlsplit(url.strip())
-        parts = [x for x in p.path.split("/") if x]
+        parts = [unquote(x) for x in p.path.split("/") if x]  # из браузера путь приходит с %20
         if len(parts) >= 2 and parts[0] in ("d", "i"):
             base = f"{p.scheme}://{p.hostname}/{parts[0]}/{parts[1]}"
             inner = "/" + "/".join(parts[2:]) if len(parts) > 2 else ""
